@@ -26,6 +26,8 @@ class SecretStore(Protocol):
 APP_DIR_NAME = "PS3GameUpdateDownloader"
 # stored in the OS keyring, never in the JSON file
 _SECRET_KEYS = ("proxy_user", "proxy_pass")
+# Never remembered across sessions (a webMAN install is risky): always starts off.
+_SESSION_KEYS = ("console_webman_install",)
 _CONSOLE_KEY = "console_pass"
 
 
@@ -71,6 +73,8 @@ class JsonConfigStore:
         cfg = dict(DEFAULTS)
         stored = self._read_stored()
         cfg.update(stored)
+        for key in _SESSION_KEYS:
+            cfg[key] = DEFAULTS[key]
         if self._secrets is not None:
             self._resolve_console_pass(cfg, stored)
         log.info("Config loaded from %s", self.path)
@@ -112,7 +116,7 @@ class JsonConfigStore:
             self._known_console_pass = None  # keyring unreadable: write again on next save
 
     def save(self, config: Mapping[str, Any]) -> None:
-        data = {k: v for k, v in config.items() if k not in _SECRET_KEYS}
+        data = {k: v for k, v in config.items() if k not in _SECRET_KEYS + _SESSION_KEYS}
         if self._secrets is None:
             if _CONSOLE_KEY in config:  # no keyring available: legacy plain-text behaviour
                 data[_CONSOLE_KEY] = config[_CONSOLE_KEY]

@@ -1,3 +1,5 @@
+**English** | [Português (Brasil)](README.pt-BR.md)
+
 # PS3GameUpdateDownloader
 Downloads PS3 game updates from the official Sony servers, and can push them to a jailbroken PS3.
 

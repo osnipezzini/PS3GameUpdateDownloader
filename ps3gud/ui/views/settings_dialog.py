@@ -138,8 +138,6 @@ class SettingsDialog(QDialog):
         self.c_user = QLineEdit(str(v["console_user"] or ""))
         self.c_pass = QLineEdit(str(v["console_pass"] or ""))
         self.c_pass.setEchoMode(QLineEdit.EchoMode.Password)
-        self.c_webman = QCheckBox()
-        self.c_webman.setChecked(bool(v["console_webman_install"]))
         self.rpcs3 = QLineEdit(str(v["rpcs3_games_yml"] or ""))
         rp_btn = QPushButton("...")
         rp_btn.setMaximumWidth(40)
@@ -152,7 +150,6 @@ class SettingsDialog(QDialog):
         row("window_scan_port_label", self.c_port, form=con_form)
         row("window_scan_user_label", self.c_user, form=con_form)
         row("window_scan_pass_label", self.c_pass, form=con_form)
-        row("window_send_webman_check", self.c_webman, form=con_form)
         row("window_rpcs3import_label", rp_row, form=con_form)
         self.console_box = QGroupBox()
         self.texts.bind(self.console_box.setTitle, "window_scan_section")
@@ -206,7 +203,6 @@ class SettingsDialog(QDialog):
             "console_port": self.c_port.value(),
             "console_user": self.c_user.text(),
             "console_pass": self.c_pass.text(),
-            "console_webman_install": self.c_webman.isChecked(),
             "rpcs3_games_yml": self.rpcs3.text().strip(),
         }
 

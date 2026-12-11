@@ -45,8 +45,13 @@ def is_frozen() -> bool:
     return bool(getattr(sys, "frozen", False))
 
 
-def executable_suffix() -> str:
-    return ".exe" if sys.platform.startswith("win") else ""
+def executable_suffix(platform: str | None = None) -> str:
+    return ".exe" if (platform or sys.platform).startswith("win") else ""
+
+
+def helper_name(platform: str | None = None) -> str:
+    """File name of the updater helper on ``platform`` (default: the running one)."""
+    return HELPER_BASENAME + executable_suffix(platform)
 
 
 def sha256_of(path: Path) -> str:
@@ -167,7 +172,7 @@ class SelfUpdate:
 
     def install(self, staged: StagedUpdate, *, pid: int | None = None) -> Path:
         """Spawn the helper; the caller must exit the application right afterwards."""
-        helper_src = self.install_dir / (HELPER_BASENAME + executable_suffix())
+        helper_src = self.install_dir / helper_name()
         if not helper_src.is_file():
             raise SelfUpdateError("helper_missing")
         # run a copy from the work dir: the original lives in the directory being replaced

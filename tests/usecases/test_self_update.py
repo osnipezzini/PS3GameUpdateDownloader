@@ -11,7 +11,12 @@ from ps3gud import updater_helper
 from ps3gud.adapters.github_release import GithubReleaseChecker, ReleaseCheck, archive_suffix
 from ps3gud.adapters.http_downloader import HttpDownloader
 from ps3gud.ports.errors import DownloadCancelledError
-from ps3gud.usecases.self_update import SelfUpdate, SelfUpdateError, safe_extract
+from ps3gud.usecases.self_update import (
+    SelfUpdate,
+    SelfUpdateError,
+    helper_name,
+    safe_extract,
+)
 from tests.adapters.test_http_downloader import FakeSession
 
 
@@ -105,12 +110,22 @@ def test_install_writes_job_and_spawns(tmp_path):
     data = make_zip({"a": b"1"})
     up, spawned = updater(tmp_path, data)
     (tmp_path / "install").mkdir()
-    (tmp_path / "install" / "ps3gud-updater").write_bytes(b"#!")
+    (tmp_path / "install" / helper_name()).write_bytes(b"#!")
     staged = up.prepare(make_check(data))
     job = up.install(staged, pid=4242)
     cfg = json.loads(job.read_text())
     assert cfg["pid"] == 4242 and cfg["staging"] == str(staged.root)
     assert spawned and spawned[0][0][0][0].startswith(str(staged.work_dir))
+
+
+@pytest.mark.parametrize(
+    ("platform", "expected"),
+    [("win32", "ps3gud-updater.exe"), ("linux", "ps3gud-updater")],
+)
+def test_helper_name_per_platform(monkeypatch, platform, expected):
+    assert helper_name(platform) == expected
+    monkeypatch.setattr(sys, "platform", platform)
+    assert helper_name() == expected
 
 
 def test_install_without_helper(tmp_path):

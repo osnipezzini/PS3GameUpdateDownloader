@@ -555,6 +555,18 @@
         "string": "(webMAN não detectado)",
         "comment": ""
     },
+    "window_send_install_risk_title": {
+        "string": "Instalar via webMAN?",
+        "comment": ""
+    },
+    "window_send_install_risk_text": {
+        "string": "Instalar via webMAN após o envio tem riscos:\n\n- As instalações rodam uma por vez, somente após todas as transferências FTP terminarem.\n- O console pode travar no HEN durante uma instalação.\n- Nunca desligue o console durante uma instalação.\n- Na dúvida, instale manualmente: Gerenciador de Pacotes > Instalar arquivos de pacote.\n\nAtivar a instalação via webMAN mesmo assim?",
+        "comment": ""
+    },
+    "window_send_install_risk_label": {
+        "string": "Atenção: a instalação via webMAN pode travar o console. Nunca o desligue durante uma instalação.",
+        "comment": ""
+    },
     "window_send_start_btn": {
         "string": "Enviar",
         "comment": ""

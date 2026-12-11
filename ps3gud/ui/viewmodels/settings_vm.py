@@ -30,7 +30,6 @@ KEYS = (
     "console_port",
     "console_user",
     "console_pass",
-    "console_webman_install",
     "rpcs3_games_yml",
 )
 

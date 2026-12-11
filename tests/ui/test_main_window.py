@@ -12,6 +12,25 @@ from ps3gud.ui.workers import QtLogHandler
 from tests.ui.test_viewmodels import FakeCheck
 
 
+class MemoryCredentials:
+    """In-memory stand-in for the OS keyring: never touches a real secret service."""
+
+    def __init__(self) -> None:
+        self.values: dict[str, str] = {}
+
+    def get_proxy_credentials(self):
+        return self.values.get("proxy_user"), self.values.get("proxy_pass")
+
+    def set_proxy_credentials(self, user, password) -> None:
+        self.values.update(proxy_user=user, proxy_pass=password)
+
+    def get_console_password(self):
+        return self.values.get("console_pass")
+
+    def set_console_password(self, password) -> None:
+        self.values["console_pass"] = password
+
+
 def make_window(tmp_path):
     ctx = build_context(
         config_path=tmp_path / "config.json",
@@ -19,6 +38,7 @@ def make_window(tmp_path):
         titledb_path=tmp_path / "titledb.json",
         bundled_titledb=PROJECT_ROOT / "titledb.json",
         release_file=None,
+        credentials=MemoryCredentials(),
     )
     ctx.config["dldir"] = str(tmp_path / "dl")
     handler = QtLogHandler()
@@ -184,6 +204,70 @@ def test_send_dialog_delete_checkbox_and_restart_hint(qtbot, tmp_path):
     dlg.model.set_files([p])
     win.send_vm.fileState.emit(p, "installing", "Installing... 0:10")
     assert dlg.model.state[p] == "Installing... 0:10"
+
+
+def _webman_send_dialog(qtbot, tmp_path):
+    ctx, _h, win = make_window(tmp_path)
+    qtbot.addWidget(win)
+    win._show("send")
+    dlg = win._dialogs["send"]
+    win.send_vm.webman = True
+    win.send_vm.webmanDetected.emit(True)
+    return ctx, dlg
+
+
+def test_webman_install_off_by_default(qtbot, tmp_path):
+    ctx, dlg = _webman_send_dialog(qtbot, tmp_path)
+    assert ctx.config["console_webman_install"] is False
+    assert dlg.webman.isEnabled() and not dlg.webman.isChecked()
+    assert not dlg.install_warning.isVisible()
+
+
+def test_webman_install_needs_warning_yes(qtbot, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+
+    _ctx, dlg = _webman_send_dialog(qtbot, tmp_path)
+    asked = []
+
+    def ask_yes(*args, **kwargs):
+        asked.append(args[2])
+        return QMessageBox.StandardButton.Yes
+
+    monkeypatch.setattr(QMessageBox, "warning", ask_yes)
+    dlg.webman.click()
+    assert len(asked) == 1 and "HEN" in asked[0]
+    assert dlg.webman.isChecked()
+    dlg.show()
+    assert dlg.install_warning.isVisible()
+    dlg.webman.click()  # unchecking hides the warning again and asks nothing
+    assert not dlg.webman.isChecked() and len(asked) == 1
+    assert not dlg.install_warning.isVisible()
+
+
+def test_webman_install_no_keeps_it_unchecked(qtbot, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+
+    _ctx, dlg = _webman_send_dialog(qtbot, tmp_path)
+    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: QMessageBox.StandardButton.No)
+    dlg.webman.click()
+    assert not dlg.webman.isChecked()
+    assert not dlg.install_warning.isVisible()
+
+
+def test_webman_install_not_remembered(tmp_path):
+    from ps3gud.adapters.config_json import JsonConfigStore
+    from ps3gud.domain.settings import DEFAULTS
+
+    path = tmp_path / "config.json"
+    store = JsonConfigStore(path, legacy_path=None)
+    cfg = store.load()
+    cfg["console_webman_install"] = True
+    store.save(cfg)
+    assert "console_webman_install" not in path.read_text(encoding="utf8")
+    assert (
+        JsonConfigStore(path, legacy_path=None).load()["console_webman_install"]
+        is DEFAULTS["console_webman_install"]
+    )
 
 
 def test_search_box_name_completer_and_title_column(qtbot, tmp_path):

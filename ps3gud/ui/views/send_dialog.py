@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QHeaderView,
     QLabel,
+    QMessageBox,
     QProgressBar,
     QPushButton,
     QTableView,
@@ -62,6 +63,9 @@ class SendDialog(QDialog):
         self.delete_pkg = QCheckBox()
         self.delete_pkg.setChecked(bool(vm.config.get("console_webman_delete_pkg", False)))
         self.delete_pkg.setEnabled(False)
+        self.install_warning = QLabel()
+        self.install_warning.setWordWrap(True)
+        self.install_warning.hide()
         self.note = QLabel()
         self.note.setWordWrap(True)
         self.restart_note = QLabel()
@@ -82,6 +86,7 @@ class SendDialog(QDialog):
         lay.addWidget(self.table)
         lay.addWidget(self.empty)
         lay.addWidget(self.webman)
+        lay.addWidget(self.install_warning)
         lay.addWidget(self.delete_pkg)
         lay.addWidget(self.note)
         lay.addWidget(self.restart_note)
@@ -99,6 +104,7 @@ class SendDialog(QDialog):
         t.bind(self.note.setText, "window_send_cancel_note")
         t.bind(self.restart_note.setText, "window_send_restart_suggest")
         t.bind(self.restart_btn.setText, "window_console_restart")
+        t.bind(self.install_warning.setText, "window_send_install_risk_label")
         self._set_webman_text()
 
         self.add_btn.clicked.connect(self._add_files)
@@ -112,6 +118,7 @@ class SendDialog(QDialog):
         vm.restartSuggested.connect(self._suggest_restart)
         self.restart_btn.clicked.connect(self._restart)
         self.webman.toggled.connect(self._update_buttons)
+        self.webman.clicked.connect(self._confirm_install)
         vm.webmanDetected.connect(self._webman_detected)
         vm.busyChanged.connect(self._update_buttons)
         self._files_changed()
@@ -121,6 +128,20 @@ class SendDialog(QDialog):
         if not self.vm.webman:
             text += " " + self.texts.tr("window_send_webman_missing")
         self.webman.setText(text)
+
+    def _confirm_install(self, checked: bool) -> None:
+        """Enabling webMAN install needs an explicit Yes; No (or closing) keeps it off."""
+        if not checked:
+            return
+        answer = QMessageBox.warning(
+            self,
+            self.texts.tr("window_send_install_risk_title"),
+            self.texts.tr("window_send_install_risk_text"),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        if answer != QMessageBox.StandardButton.Yes:
+            self.webman.setChecked(False)
 
     def _webman_detected(self, found: bool) -> None:
         self.webman.setEnabled(found and not self.vm.busy)
@@ -172,6 +193,7 @@ class SendDialog(QDialog):
         self.add_btn.setEnabled(not busy)
         self.cancel_btn.setEnabled(busy)
         self.webman.setEnabled(self.vm.webman and not busy)
+        self.install_warning.setVisible(self.webman.isChecked())
         self.delete_pkg.setEnabled(self.vm.webman and not busy and self.webman.isChecked())
         self.restart_btn.setEnabled(self.power_vm is not None and self.power_vm.available)
         if not busy:

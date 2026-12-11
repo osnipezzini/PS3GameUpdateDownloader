@@ -118,9 +118,10 @@ def build_context(
     release_file: Path | str | None = PROJECT_ROOT / "release.json",
     pem_file: Path | str = PROJECT_ROOT / "sony.pem",
     refresh_titledb: bool = False,
+    credentials: CredentialStore | None = None,
 ) -> AppContext:
     """Create the default object graph. Pass paths to override (tests, portable mode)."""
-    credentials = KeyringCredentialStore()
+    credentials = credentials if credentials is not None else KeyringCredentialStore()
     config_store = JsonConfigStore(config_path, legacy_config_path, secrets=credentials)
     config = config_store.load()
 

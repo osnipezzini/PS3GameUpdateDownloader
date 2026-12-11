@@ -555,6 +555,18 @@
         "string": "(webMAN not detected)",
         "comment": ""
     },
+    "window_send_install_risk_title": {
+        "string": "Install via webMAN?",
+        "comment": ""
+    },
+    "window_send_install_risk_text": {
+        "string": "Installing via webMAN after upload has risks:\n\n- Installs run one at a time, only after all FTP transfers have finished.\n- The console may freeze on HEN during an install.\n- Never power off the console during an install.\n- If unsure, install manually: Package Manager > Install Package Files.\n\nEnable webMAN install anyway?",
+        "comment": ""
+    },
+    "window_send_install_risk_label": {
+        "string": "Warning: webMAN install may freeze the console. Never power it off during an install.",
+        "comment": ""
+    },
     "window_send_start_btn": {
         "string": "Upload",
         "comment": ""
