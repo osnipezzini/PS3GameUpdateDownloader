@@ -1,0 +1,778 @@
+{
+    "language_name": {
+        "string": "Português (Brasil)",
+        "comment": "Name of the language"
+    },
+    "language_short": {
+        "string": "pt_BR",
+        "comment": "Name of the language file"
+    },
+    "window_main_title": {
+        "string": "PS3 Game Update Downloader",
+        "comment": "Main window title (don't translate)"
+    },
+    "window_main_titleid_label": {
+        "string": "Digite o TitleID",
+        "comment": ""
+    },
+    "window_main_search_label": {
+        "string": "Title ID ou nome do jogo",
+        "comment": ""
+    },
+    "window_main_search_placeholder": {
+        "string": "ex.: BLUS30443 ou Uncharted",
+        "comment": "Placeholder shown in the empty search box"
+    },
+    "window_main_search_no_match": {
+        "string": "Nenhum título encontrado para \"{0}\"",
+        "comment": "0: text that was searched"
+    },
+    "window_main_search_found": {
+        "string": "{0} títulos encontrados, {1} atualizações",
+        "comment": "0: number of titles, 1: number of updates"
+    },
+    "window_main_search_results_label": {
+        "string": "{0} títulos correspondentes a \"{1}\"",
+        "comment": "0: number of titles, 1: search text"
+    },
+    "window_main_search_table_titleid": {
+        "string": "Title ID",
+        "comment": ""
+    },
+    "window_main_enter_btn": {
+        "string": "Pesquisar",
+        "comment": ""
+    },
+    "window_main_progress_label": {
+        "string": "Baixando arquivo {0}:\n{1}/{2}({3}%)\nVelocidade: {4}",
+        "comment": "0: Number of download, 1: Amount of downloaded data, 2: Total file size, 3: Amount of downloaded data in %, 4: Download speed"
+    },
+    "window_main_config_btn": {
+        "string": "Configuração",
+        "comment": ""
+    },
+    "window_main_exit_btn": {
+        "string": "Sair",
+        "comment": ""
+    },
+    "window_main_queue_btn": {
+        "string": "Fila",
+        "comment": ""
+    },
+    "window_config_title": {
+        "string": "Configuração",
+        "comment": ""
+    },
+    "window_config_dldir_label": {
+        "string": "Pasta de downloads:",
+        "comment": ""
+    },
+    "window_config_verify_label": {
+        "string": "Verificar arquivos:",
+        "comment": ""
+    },
+    "window_config_checkIfAlreadyDownloaded_label": {
+        "string": "Verificar se o arquivo já foi baixado:",
+        "comment": ""
+    },
+    "window_config_checkForNewRelease_label": {
+        "string": "Verificar nova versão ao iniciar:",
+        "comment": ""
+    },
+    "window_config_storageThreshold_label": {
+        "string": "Limite de armazenamento (em GiB):",
+        "comment": ""
+    },
+    "window_config_currentLoc_label": {
+        "string": "Idioma:",
+        "comment": ""
+    },
+    "window_config_renamepkgs_label": {
+        "string": "Renomear PKGs:",
+        "comment": ""
+    },
+    "window_config_renamepkgs_tooltip": {
+        "string": "Renomeia os PKGs para $GAMENAME_[$GAMEID]_$GAMEVERSION",
+        "comment": ""
+    },
+    "window_config_add_all_updates_to_queue_automatically_label": {
+        "string": "Adicionar todas as atualizações à fila automaticamente:",
+        "comment": ""
+    },
+    "window_config_add_all_updates_to_queue_automatically_tooltip": {
+        "string": "Adiciona automaticamente todas as atualizações dos jogos à fila, sem mostrar a janela de confirmação e seleção",
+        "comment": ""
+    },
+    "window_config_bypass_ssl_label": {
+        "string": "Ignorar SSL (inseguro):",
+        "comment": ""
+    },
+    "window_config_bypass_ssl_tooltip": {
+        "string": "Use apenas se tiver problemas para encontrar atualizações.\nNão tenta resolver nem validar o SSL ao baixar.",
+        "comment": ""
+    },
+    "window_config_updatetitledb_label": {
+        "string": "Atualizar TitleDB ao iniciar:",
+        "comment": ""
+    },
+    "window_config_useproxy_label": {
+        "string": "Usar proxy? (SOMENTE SOCKS5!)",
+        "comment": ""
+    },
+    "window_config_proxyip_label": {
+        "string": "IP do proxy:",
+        "comment": ""
+    },
+    "window_config_proxyport_label": {
+        "string": "Porta do proxy:",
+        "comment": ""
+    },
+    "window_config_proxyuser_laber": {
+        "string": "Usuário do proxy:",
+        "comment": ""
+    },
+    "window_config_proxypass_label": {
+        "string": "Senha do proxy",
+        "comment": ""
+    },
+    "window_config_cancel_btn": {
+        "string": "Cancelar",
+        "comment": ""
+    },
+    "window_config_save_btn": {
+        "string": "Salvar",
+        "comment": ""
+    },
+    "window_select_title": {
+        "string": "Selecionar atualizações",
+        "comment": ""
+    },
+    "window_select_text_label": {
+        "string": "Jogo: {0}\tTitleID: {1}",
+        "comment": "0: Game name, 1: TitleID"
+    },
+    "window_select_table_ver": {
+        "string": "Versão",
+        "comment": ""
+    },
+    "window_select_table_size": {
+        "string": "Tamanho do arquivo",
+        "comment": ""
+    },
+    "window_select_table_sysver": {
+        "string": "Versão do firmware do PS3",
+        "comment": ""
+    },
+    "window_select_download_btn": {
+        "string": "Baixar",
+        "comment": ""
+    },
+    "window_select_cancel_btn": {
+        "string": "Cancelar",
+        "comment": ""
+    },
+    "window_select_queue_btn": {
+        "string": "Adicionar à fila de downloads",
+        "comment": ""
+    },
+    "window_select_help_label": {
+        "string": "Mantenha Ctrl pressionado e clique nas atualizações que deseja selecionar.",
+        "comment": ""
+    },
+    "window_relNotify_title": {
+        "string": "Nova versão encontrada!",
+        "comment": ""
+    },
+    "window_relNotify_version_label": {
+        "string": "Versão atual: {0}\nNova versão: {1}",
+        "comment": "0: Current programm version, 1: New programm version"
+    },
+    "window_relNotify_changelog_label": {
+        "string": "Histórico de alterações:",
+        "comment": ""
+    },
+    "window_relNotify_web_btn": {
+        "string": "Abrir site no navegador",
+        "comment": ""
+    },
+    "window_relNotify_dl_btn": {
+        "string": "Baixar e instalar atualização",
+        "comment": ""
+    },
+    "window_relNotify_close_btn": {
+        "string": "Fechar",
+        "comment": ""
+    },
+    "window_queue_title": {
+        "string": "Fila de downloads",
+        "comment": ""
+    },
+    "window_queue_table_num": {
+        "string": "Nº",
+        "comment": ""
+    },
+    "window_queue_table_game": {
+        "string": "Jogo",
+        "comment": ""
+    },
+    "window_queue_table_titleid": {
+        "string": "TitleID",
+        "comment": ""
+    },
+    "window_queue_table_ver": {
+        "string": "Versão",
+        "comment": ""
+    },
+    "window_queue_table_size": {
+        "string": "Tamanho do arquivo",
+        "comment": ""
+    },
+    "window_queue_download_btn": {
+        "string": "Iniciar download",
+        "comment": ""
+    },
+    "window_queue_close_btn": {
+        "string": "Fechar",
+        "comment": ""
+    },
+    "window_queue_moveup_btn": {
+        "string": "Mover para cima",
+        "comment": ""
+    },
+    "window_queue_movedown_btn": {
+        "string": "Mover para baixo",
+        "comment": ""
+    },
+    "window_queue_remove_btn": {
+        "string": "Remover",
+        "comment": ""
+    },
+    "window_queue_totalsize_label": {
+        "string": "Tamanho total: {0}",
+        "comment": "0: Total download size of queue"
+    },
+    "window_queue_export_label": {
+        "string": "Exportar fila para:",
+        "comment": ""
+    },
+    "window_queue_export_btn": {
+        "string": "Exportar",
+        "comment": ""
+    },
+    "window_keyring_support_info_label": {
+        "string": "Nenhum backend de keyring utilizável foi encontrado.\nConsulte a página do keyring para um guia de instalação.\n{0}",
+        "comment": "0: Url of keyring homepage"
+    },
+    "window_keyring_support_dont_show_again_label": {
+        "string": "Não mostrar novamente",
+        "comment": ""
+    },
+    "window_keyring_support_ok_btn": {
+        "string": "OK",
+        "comment": ""
+    },
+    "window_keyring_support_browser_btn": {
+        "string": "Abrir no navegador",
+        "comment": ""
+    },
+    "window_keyring_support_title": {
+        "string": "Atenção! Suporte a proxy desativado!",
+        "comment": ""
+    },
+    "window_msgBox_ok_btn": {
+        "string": "OK",
+        "comment": ""
+    },
+    "window_msgBox_queueExported_title": {
+        "string": "Fila exportada",
+        "comment": ""
+    },
+    "window_msgBox_queueExported_label": {
+        "string": "Fila exportada para \"{0}\".",
+        "comment": "0: File name"
+    },
+    "msg_configFileLoaded": {
+        "string": "Arquivo de configuração carregado!",
+        "comment": ""
+    },
+    "msg_noConfigFile": {
+        "string": "Nenhum arquivo de configuração encontrado! Usando os padrões!",
+        "comment": ""
+    },
+    "msg_configFileSaved": {
+        "string": "Arquivo de configuração salvo!",
+        "comment": ""
+    },
+    "msg_loadedTitledb": {
+        "string": "TitleDB \"{0}\" carregado",
+        "comment": "0: Path to TitleDB"
+    },
+    "msg_titleIDIs": {
+        "string": "Jogo: {0}\t TitleID: {1}",
+        "comment": "0: Game name, 1: TitleID"
+    },
+    "msg_titleIDNotValid": {
+        "string": "TitleID inválido!",
+        "comment": ""
+    },
+    "msg_metaNotAvailable": {
+        "string": "Arquivo meta não disponível para este TitleID!",
+        "comment": ""
+    },
+    "msg_metaFileEmpty": {
+        "string": "O arquivo meta deste TitleID não contém informações!",
+        "comment": ""
+    },
+    "msg_startingDownloads": {
+        "string": "Iniciando download das atualizações",
+        "comment": ""
+    },
+    "msg_alreadyDownloadedNoVerify": {
+        "string": "O arquivo \"{0}\" já foi baixado! Pulando! Não verificado!",
+        "comment": "0: File name"
+    },
+    "msg_alreadyDownloadedVerify": {
+        "string": "O arquivo \"{0}\" já foi baixado! Pulando! SHA-1 verificado!",
+        "comment": "0: File name"
+    },
+    "msg_startSingleDownload": {
+        "string": "Iniciando download {0} de {1}",
+        "comment": "0: Number of download, 1: Total number of downloads in queue"
+    },
+    "msg_verifySuccess": {
+        "string": "Verificação de \"{0}\" concluída com sucesso!",
+        "comment": "0: File name"
+    },
+    "msg_verifyFailure": {
+        "string": "A verificação de \"{0}\" falhou!\tExcluindo arquivo!",
+        "comment": "0: File name"
+    },
+    "msg_noVerify": {
+        "string": "O arquivo \"{0}\" não foi verificado!",
+        "comment": "0: File name"
+    },
+    "msg_finishedDownload": {
+        "string": "Download de {0} arquivos concluído!",
+        "comment": "0: Number of files downloaded"
+    },
+    "msg_notEnoughDiskSpace": {
+        "string": "Espaço em disco insuficiente!",
+        "comment": ""
+    },
+    "msg_spaceBelowThreshold": {
+        "string": "O espaço livre em disco está abaixo de {0}",
+        "comment": "0: Storage threshold"
+    },
+    "msg_relCheckError": {
+        "string": "Não foi possível verificar nova versão!",
+        "comment": ""
+    },
+    "msg_alreadyUpToDate": {
+        "string": "Já está na versão mais recente!",
+        "comment": ""
+    },
+    "msg_foundNewRelease": {
+        "string": "Nova versão \"{0}\" encontrada",
+        "comment": "0: New programm version"
+    },
+    "msg_NoReleaseArchiveForPlatformOrArch": {
+        "string": "Não foi encontrado um arquivo de release para sua arquitetura ou plataforma. Plataforma: \"{0}\" Arquitetura: \"{1}\" Compilado: \"{2}\"",
+        "comment": "0: Platform, 1: Architecture, 2: App is compiled(True|False)"
+    },
+    "msg_dldirNotWriteable": {
+        "string": "A pasta selecionada para downloads \"{0}\" não tem permissão de escrita!",
+        "comment": "0: Directory name"
+    },
+    "msg_checkProxySettings": {
+        "string": "Verifique se as configurações do proxy estão corretas!",
+        "comment": ""
+    },
+    "msg_metaFileBrokenSyntax": {
+        "string": "O arquivo meta solicitado para \"{0}\" contém sintaxe inválida. Isso provavelmente ocorre porque a Sony está se preparando para encerrar os servidores de atualização.",
+        "comment": "0: TitleID"
+    },
+    "msg_sonyPS3StoreShutdownNotice": {
+        "string": "!!! IMPORTANTE !!! A Sony anunciou que fecharia a PS3 Store em 02.07.21, mas depois reverteu a decisão. Parece que algumas atualizações de jogos foram excluídas entre o anúncio e a reversão. Recomendo que você faça backup das atualizações de jogos baixadas.",
+        "comment": ""
+    },
+    "msg_newTitleDbVersion": {
+        "string": "Nova versão do TitleDB baixada",
+        "comment": ""
+    },
+    "window_main_rpcs3import_btn": {
+        "string": "Importar do RPCS3",
+        "comment": ""
+    },
+    "window_rpcs3import_label": {
+        "string": "Selecione o \"games.yml\" da sua instalação do RPCS3.",
+        "comment": ""
+    },
+    "window_rpcs3import_ok_btn": {
+        "string": "OK",
+        "comment": ""
+    },
+    "window_rpcs3import_title": {
+        "string": "Importar do RPCS3",
+        "comment": ""
+    },
+    "window_scan_btn": {
+        "string": "Escanear PS3",
+        "comment": ""
+    },
+    "window_scan_title": {
+        "string": "Escanear PS3 em busca de atualizações",
+        "comment": ""
+    },
+    "window_scan_section": {
+        "string": "Console PS3 (FTP)",
+        "comment": ""
+    },
+    "window_scan_host_label": {
+        "string": "Host:",
+        "comment": ""
+    },
+    "window_scan_port_label": {
+        "string": "Porta:",
+        "comment": ""
+    },
+    "window_scan_user_label": {
+        "string": "Usuário:",
+        "comment": ""
+    },
+    "window_scan_pass_label": {
+        "string": "Senha:",
+        "comment": ""
+    },
+    "window_scan_scan_btn": {
+        "string": "Escanear",
+        "comment": ""
+    },
+    "window_scan_cancel_btn": {
+        "string": "Cancelar",
+        "comment": ""
+    },
+    "window_scan_add_btn": {
+        "string": "Adicionar patches ausentes à fila",
+        "comment": ""
+    },
+    "window_scan_close_btn": {
+        "string": "Fechar",
+        "comment": ""
+    },
+    "window_scan_col_title": {
+        "string": "Título",
+        "comment": ""
+    },
+    "window_scan_col_titleid": {
+        "string": "Title ID",
+        "comment": ""
+    },
+    "window_scan_col_source": {
+        "string": "Origem",
+        "comment": ""
+    },
+    "window_scan_col_installed": {
+        "string": "Instalada",
+        "comment": ""
+    },
+    "window_scan_col_latest": {
+        "string": "Mais recente",
+        "comment": ""
+    },
+    "window_scan_col_status": {
+        "string": "Status",
+        "comment": ""
+    },
+    "window_scan_status_update": {
+        "string": "Atualização disponível ({0})",
+        "comment": ""
+    },
+    "window_scan_status_ok": {
+        "string": "Atualizado",
+        "comment": ""
+    },
+    "window_scan_status_unknown": {
+        "string": "Sem informações de atualização",
+        "comment": ""
+    },
+    "window_scan_scanning": {
+        "string": "Escaneando: {0}",
+        "comment": ""
+    },
+    "window_scan_checking": {
+        "string": "Verificando atualizações {0}/{1}",
+        "comment": ""
+    },
+    "window_scan_done": {
+        "string": "Escaneamento concluído: {0} jogos, {1} com atualizações",
+        "comment": ""
+    },
+    "window_scan_nohost": {
+        "string": "Informe o endereço do console.",
+        "comment": ""
+    },
+    "window_scan_show_orphans": {
+        "string": "Mostrar patches sem jogo detectado (ex.: discos físicos)",
+        "comment": ""
+    },
+    "window_scan_added": {
+        "string": "{0} patches adicionados à fila",
+        "comment": ""
+    },
+    "window_scan_failed": {
+        "string": "Falha no escaneamento: {0}",
+        "comment": ""
+    },
+    "window_send_btn": {
+        "string": "Enviar ao PS3",
+        "comment": ""
+    },
+    "window_send_title": {
+        "string": "Enviar PKGs ao PS3",
+        "comment": ""
+    },
+    "window_send_col_file": {
+        "string": "Arquivo",
+        "comment": ""
+    },
+    "window_send_col_size": {
+        "string": "Tamanho",
+        "comment": ""
+    },
+    "window_send_col_progress": {
+        "string": "Progresso",
+        "comment": ""
+    },
+    "window_send_col_status": {
+        "string": "Status",
+        "comment": ""
+    },
+    "window_send_webman_check": {
+        "string": "Instalar via webMAN após o envio",
+        "comment": ""
+    },
+    "window_send_webman_missing": {
+        "string": "(webMAN não detectado)",
+        "comment": ""
+    },
+    "window_send_install_risk_title": {
+        "string": "Instalar via webMAN?",
+        "comment": ""
+    },
+    "window_send_install_risk_text": {
+        "string": "Instalar via webMAN após o envio tem riscos:\n\n- As instalações rodam uma por vez, somente após todas as transferências FTP terminarem.\n- O console pode travar no HEN durante uma instalação.\n- Nunca desligue o console durante uma instalação.\n- Na dúvida, instale manualmente: Gerenciador de Pacotes > Instalar arquivos de pacote.\n\nAtivar a instalação via webMAN mesmo assim?",
+        "comment": ""
+    },
+    "window_send_install_risk_label": {
+        "string": "Atenção: a instalação via webMAN pode travar o console. Nunca o desligue durante uma instalação.",
+        "comment": ""
+    },
+    "window_send_start_btn": {
+        "string": "Enviar",
+        "comment": ""
+    },
+    "window_send_cancel_btn": {
+        "string": "Cancelar",
+        "comment": ""
+    },
+    "window_send_close_btn": {
+        "string": "Fechar",
+        "comment": ""
+    },
+    "window_send_add_files_btn": {
+        "string": "Adicionar arquivos...",
+        "comment": ""
+    },
+    "window_send_nofiles": {
+        "string": "Nenhum arquivo PKG baixado.",
+        "comment": ""
+    },
+    "window_send_ok": {
+        "string": "Enviado",
+        "comment": ""
+    },
+    "window_send_installed": {
+        "string": "Enviado, instalação iniciada",
+        "comment": ""
+    },
+    "window_send_failed": {
+        "string": "Falhou: {0}",
+        "comment": ""
+    },
+    "window_send_done": {
+        "string": "Envio concluído: {0} com sucesso, {1} com falha",
+        "comment": ""
+    },
+    "window_console_menu": {
+        "string": "Console",
+        "comment": ""
+    },
+    "window_console_restart": {
+        "string": "Reiniciar PS3",
+        "comment": ""
+    },
+    "window_console_hard": {
+        "string": "Reinicialização forçada",
+        "comment": ""
+    },
+    "window_console_shutdown": {
+        "string": "Desligar PS3",
+        "comment": ""
+    },
+    "window_console_confirm_restart": {
+        "string": "Reiniciar o PS3 agora ({0})?",
+        "comment": ""
+    },
+    "window_console_confirm_hard": {
+        "string": "Fazer reinicialização forçada do PS3 agora ({0})?",
+        "comment": ""
+    },
+    "window_console_confirm_shutdown": {
+        "string": "Desligar o PS3 agora ({0})?",
+        "comment": ""
+    },
+    "window_console_sent_restart": {
+        "string": "Comando de reinício enviado ao PS3.",
+        "comment": ""
+    },
+    "window_console_sent_hard": {
+        "string": "Comando de reinicialização forçada enviado ao PS3.",
+        "comment": ""
+    },
+    "window_console_sent_shutdown": {
+        "string": "Comando de desligamento enviado ao PS3.",
+        "comment": ""
+    },
+    "window_console_hen_note": {
+        "string": "No HEN, você deve ativar o HEN novamente após o console reiniciar.",
+        "comment": ""
+    },
+    "window_console_failed": {
+        "string": "Falha no comando de energia do console: {0}",
+        "comment": ""
+    },
+    "window_console_nohost": {
+        "string": "Nenhum host de console configurado.",
+        "comment": ""
+    },
+    "window_send_delete_check": {
+        "string": "Excluir pacote (.pkg) após a instalação",
+        "comment": ""
+    },
+    "window_send_cancel_note": {
+        "string": "Cancelar interrompe após o item atual; uma instalação já em andamento no console não pode ser abortada.",
+        "comment": ""
+    },
+    "window_send_state_uploaded": {
+        "string": "Enviado",
+        "comment": ""
+    },
+    "window_send_state_waiting": {
+        "string": "Aguardando instalação",
+        "comment": ""
+    },
+    "window_send_state_installing": {
+        "string": "Instalando... {0}",
+        "comment": ""
+    },
+    "window_send_state_installed": {
+        "string": "Instalado (versão {0})",
+        "comment": ""
+    },
+    "window_send_state_installed_unverified": {
+        "string": "Instalado (não verificado)",
+        "comment": ""
+    },
+    "window_send_state_not_confirmed": {
+        "string": "Instalação não confirmada",
+        "comment": ""
+    },
+    "window_send_state_failed": {
+        "string": "Falha na instalação: {0}",
+        "comment": ""
+    },
+    "window_send_restart_suggest": {
+        "string": "Uma instalação não foi confirmada. Recomenda-se reiniciar o console.",
+        "comment": ""
+    },
+    "window_update_check_action": {
+        "string": "Verificar atualizações",
+        "comment": ""
+    },
+    "window_update_uptodate": {
+        "string": "Você está usando a versão mais recente.",
+        "comment": ""
+    },
+    "window_update_check_failed": {
+        "string": "Não foi possível verificar atualizações.",
+        "comment": ""
+    },
+    "window_update_no_asset": {
+        "string": "Existe uma nova versão, mas não há download para esta plataforma.",
+        "comment": ""
+    },
+    "window_update_downloading": {
+        "string": "Baixando atualização: {0} / {1}",
+        "comment": ""
+    },
+    "window_update_verifying": {
+        "string": "Verificando e extraindo atualização...",
+        "comment": ""
+    },
+    "window_update_restarting": {
+        "string": "Atualização pronta. Reiniciando o aplicativo...",
+        "comment": ""
+    },
+    "window_update_cancel_btn": {
+        "string": "Cancelar",
+        "comment": ""
+    },
+    "window_update_failed": {
+        "string": "Falha na atualização: {0}",
+        "comment": ""
+    },
+    "window_update_err_checksum": {
+        "string": "checksum incompatível",
+        "comment": ""
+    },
+    "window_update_err_helper_missing": {
+        "string": "executável do atualizador não encontrado",
+        "comment": ""
+    },
+    "window_update_cancelled": {
+        "string": "Atualização cancelada.",
+        "comment": ""
+    },
+    "window_send_state_already_installed": {
+        "string": "Já instalado (versão {0})",
+        "comment": ""
+    },
+    "window_send_state_not_started": {
+        "string": "Não iniciado",
+        "comment": ""
+    },
+    "window_send_state_on_console": {
+        "string": "Já está no console",
+        "comment": ""
+    },
+    "window_send_summary": {
+        "string": "Concluído: {0} instalados, {1} já instalados, {2} ignorados, {3} não iniciados, {4} não confirmados, {5} com falha",
+        "comment": ""
+    },
+    "window_send_still_title": {
+        "string": "Ainda instalando?",
+        "comment": ""
+    },
+    "window_send_still_text": {
+        "string": "{0} está demorando mais que o esperado. O console pode ainda estar instalando. Continuar esperando?",
+        "comment": ""
+    },
+    "window_send_still_keep": {
+        "string": "Continuar esperando",
+        "comment": ""
+    },
+    "window_send_still_stop": {
+        "string": "Parar a fila",
+        "comment": ""
+    }
+}

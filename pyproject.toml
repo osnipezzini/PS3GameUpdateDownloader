@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ps3gud"
+version = "0.14.0.dev0"
+description = "Download PS3 game updates from official Sony servers"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "GPL-3.0-or-later" }
+dependencies = [
+    "requests[socks]>=2.32",
+    "keyring>=25",
+    "pyyaml>=6",
+    "psutil>=7",
+    "PySide6>=6.7",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-qt>=4.4", "pyftpdlib>=2.0", "ruff"]
+
+[project.gui-scripts]
+ps3gud = "ps3gud.ui.app:main"
+
+[tool.setuptools.packages.find]
+include = ["ps3gud*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 99
+target-version = "py311"
+extend-exclude = ["build", "dist"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "UP", "B", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# Qt convention: signals are declared in camelCase (e.g. queueChanged, taskStatus) and are
+# connected by name across the viewmodels/views. Renaming them is churn with no runtime gain.
+"ps3gud/ui/**" = ["N815"]
+
+[tool.ruff.lint.pep8-naming]
+# Qt API overrides/signals must keep camelCase
+extend-ignore-names = ["rowCount", "columnCount", "data", "headerData", "flags", "index", "parent", "setData", "sort", "event", "eventFilter", "closeEvent", "showEvent", "keyPressEvent", "changeEvent", "resizeEvent", "emit"]
