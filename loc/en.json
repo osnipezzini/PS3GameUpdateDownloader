@@ -15,6 +15,30 @@
         "string": "Enter TitleID",
         "comment": ""
     },
+    "window_main_search_label": {
+        "string": "Title ID or game name",
+        "comment": ""
+    },
+    "window_main_search_placeholder": {
+        "string": "e.g. BLUS30443 or Uncharted",
+        "comment": "Placeholder shown in the empty search box"
+    },
+    "window_main_search_no_match": {
+        "string": "No title found for \"{0}\"",
+        "comment": "0: text that was searched"
+    },
+    "window_main_search_found": {
+        "string": "{0} titles found, {1} updates",
+        "comment": "0: number of titles, 1: number of updates"
+    },
+    "window_main_search_results_label": {
+        "string": "{0} matching titles for \"{1}\"",
+        "comment": "0: number of titles, 1: search text"
+    },
+    "window_main_search_table_titleid": {
+        "string": "Title ID",
+        "comment": ""
+    },
     "window_main_enter_btn": {
         "string": "Search",
         "comment": ""
@@ -71,7 +95,7 @@
         "string": "Renames PKGs to $GAMENAME_[$GAMEID]_$GAMEVERSION",
         "comment": ""
     },
-	"window_config_add_all_updates_to_queue_automatically_label": {
+    "window_config_add_all_updates_to_queue_automatically_label": {
         "string": "Add all updates to queue automatically:",
         "comment": ""
     },
@@ -79,7 +103,7 @@
         "string": "Automatically add all game updates to queue without displaying the confirmation and selection window",
         "comment": ""
     },
-	"window_config_bypass_ssl_label": {
+    "window_config_bypass_ssl_label": {
         "string": "Bypass SSL(Insecure):",
         "comment": ""
     },
@@ -255,18 +279,18 @@
         "string": "Warning! Proxy support disabled!",
         "comment": ""
     },
-	"window_msgBox_ok_btn": {
-		"string": "Ok",
-		"comment": ""
-	},
-	"window_msgBox_queueExported_title": {
-		"string": "Queue exported",
-		"comment": ""
-	},
-	"window_msgBox_queueExported_label": {
-		"string": "Queue exported to \"{0}\".",
-		"comment": "0: File name"
-	},
+    "window_msgBox_ok_btn": {
+        "string": "Ok",
+        "comment": ""
+    },
+    "window_msgBox_queueExported_title": {
+        "string": "Queue exported",
+        "comment": ""
+    },
+    "window_msgBox_queueExported_label": {
+        "string": "Queue exported to \"{0}\".",
+        "comment": "0: File name"
+    },
     "msg_configFileLoaded": {
         "string": "Loaded configuration file!",
         "comment": ""
@@ -389,6 +413,326 @@
     },
     "window_rpcs3import_title": {
         "string": "Import from RPCS3",
+        "comment": ""
+    },
+    "window_scan_btn": {
+        "string": "Scan PS3",
+        "comment": ""
+    },
+    "window_scan_title": {
+        "string": "Scan PS3 for updates",
+        "comment": ""
+    },
+    "window_scan_section": {
+        "string": "PS3 console (FTP)",
+        "comment": ""
+    },
+    "window_scan_host_label": {
+        "string": "Host:",
+        "comment": ""
+    },
+    "window_scan_port_label": {
+        "string": "Port:",
+        "comment": ""
+    },
+    "window_scan_user_label": {
+        "string": "User:",
+        "comment": ""
+    },
+    "window_scan_pass_label": {
+        "string": "Password:",
+        "comment": ""
+    },
+    "window_scan_scan_btn": {
+        "string": "Scan",
+        "comment": ""
+    },
+    "window_scan_cancel_btn": {
+        "string": "Cancel",
+        "comment": ""
+    },
+    "window_scan_add_btn": {
+        "string": "Add missing patches to queue",
+        "comment": ""
+    },
+    "window_scan_close_btn": {
+        "string": "Close",
+        "comment": ""
+    },
+    "window_scan_col_title": {
+        "string": "Title",
+        "comment": ""
+    },
+    "window_scan_col_titleid": {
+        "string": "Title ID",
+        "comment": ""
+    },
+    "window_scan_col_source": {
+        "string": "Source",
+        "comment": ""
+    },
+    "window_scan_col_installed": {
+        "string": "Installed",
+        "comment": ""
+    },
+    "window_scan_col_latest": {
+        "string": "Latest",
+        "comment": ""
+    },
+    "window_scan_col_status": {
+        "string": "Status",
+        "comment": ""
+    },
+    "window_scan_status_update": {
+        "string": "Update available ({0})",
+        "comment": ""
+    },
+    "window_scan_status_ok": {
+        "string": "Up to date",
+        "comment": ""
+    },
+    "window_scan_status_unknown": {
+        "string": "No update info",
+        "comment": ""
+    },
+    "window_scan_scanning": {
+        "string": "Scanning: {0}",
+        "comment": ""
+    },
+    "window_scan_checking": {
+        "string": "Checking updates {0}/{1}",
+        "comment": ""
+    },
+    "window_scan_done": {
+        "string": "Scan finished: {0} games, {1} with updates",
+        "comment": ""
+    },
+    "window_scan_nohost": {
+        "string": "Please enter the console address.",
+        "comment": ""
+    },
+    "window_scan_show_orphans": {
+        "string": "Show patches without a detected game (e.g. physical discs)",
+        "comment": ""
+    },
+    "window_scan_added": {
+        "string": "Added {0} patches to the queue",
+        "comment": ""
+    },
+    "window_scan_failed": {
+        "string": "Scan failed: {0}",
+        "comment": ""
+    },
+    "window_send_btn": {
+        "string": "Send to PS3",
+        "comment": ""
+    },
+    "window_send_title": {
+        "string": "Send PKGs to PS3",
+        "comment": ""
+    },
+    "window_send_col_file": {
+        "string": "File",
+        "comment": ""
+    },
+    "window_send_col_size": {
+        "string": "Size",
+        "comment": ""
+    },
+    "window_send_col_progress": {
+        "string": "Progress",
+        "comment": ""
+    },
+    "window_send_col_status": {
+        "string": "Status",
+        "comment": ""
+    },
+    "window_send_webman_check": {
+        "string": "Install via webMAN after upload",
+        "comment": ""
+    },
+    "window_send_webman_missing": {
+        "string": "(webMAN not detected)",
+        "comment": ""
+    },
+    "window_send_start_btn": {
+        "string": "Upload",
+        "comment": ""
+    },
+    "window_send_cancel_btn": {
+        "string": "Cancel",
+        "comment": ""
+    },
+    "window_send_close_btn": {
+        "string": "Close",
+        "comment": ""
+    },
+    "window_send_add_files_btn": {
+        "string": "Add files...",
+        "comment": ""
+    },
+    "window_send_nofiles": {
+        "string": "No downloaded PKG files.",
+        "comment": ""
+    },
+    "window_send_ok": {
+        "string": "Uploaded",
+        "comment": ""
+    },
+    "window_send_installed": {
+        "string": "Uploaded, install triggered",
+        "comment": ""
+    },
+    "window_send_failed": {
+        "string": "Failed: {0}",
+        "comment": ""
+    },
+    "window_send_done": {
+        "string": "Upload finished: {0} ok, {1} failed",
+        "comment": ""
+    },
+    "window_console_menu": {
+        "string": "Console",
+        "comment": ""
+    },
+    "window_console_restart": {
+        "string": "Restart PS3",
+        "comment": ""
+    },
+    "window_console_hard": {
+        "string": "Hard reboot",
+        "comment": ""
+    },
+    "window_console_shutdown": {
+        "string": "Shut down PS3",
+        "comment": ""
+    },
+    "window_console_confirm_restart": {
+        "string": "Restart the PS3 now ({0})?",
+        "comment": ""
+    },
+    "window_console_confirm_hard": {
+        "string": "Hard reboot the PS3 now ({0})?",
+        "comment": ""
+    },
+    "window_console_confirm_shutdown": {
+        "string": "Shut down the PS3 now ({0})?",
+        "comment": ""
+    },
+    "window_console_sent_restart": {
+        "string": "Restart command sent to the PS3.",
+        "comment": ""
+    },
+    "window_console_sent_hard": {
+        "string": "Hard reboot command sent to the PS3.",
+        "comment": ""
+    },
+    "window_console_sent_shutdown": {
+        "string": "Shutdown command sent to the PS3.",
+        "comment": ""
+    },
+    "window_console_hen_note": {
+        "string": "On HEN, you must enable HEN again after the console restarts.",
+        "comment": ""
+    },
+    "window_console_failed": {
+        "string": "Console power command failed: {0}",
+        "comment": ""
+    },
+    "window_console_nohost": {
+        "string": "No console host configured.",
+        "comment": ""
+    },
+    "window_send_delete_check": {
+        "string": "Delete pkg after install",
+        "comment": ""
+    },
+    "window_send_cancel_note": {
+        "string": "Cancel stops after the current item; an install already running on the console cannot be aborted.",
+        "comment": ""
+    },
+    "window_send_state_uploaded": {
+        "string": "Uploaded",
+        "comment": ""
+    },
+    "window_send_state_waiting": {
+        "string": "Waiting to install",
+        "comment": ""
+    },
+    "window_send_state_installing": {
+        "string": "Installing... {0}",
+        "comment": ""
+    },
+    "window_send_state_installed": {
+        "string": "Installed (version {0})",
+        "comment": ""
+    },
+    "window_send_state_installed_unverified": {
+        "string": "Installed (not verified)",
+        "comment": ""
+    },
+    "window_send_state_not_confirmed": {
+        "string": "Install not confirmed",
+        "comment": ""
+    },
+    "window_send_state_failed": {
+        "string": "Install failed: {0}",
+        "comment": ""
+    },
+    "window_send_state_skipped": {
+        "string": "Install skipped",
+        "comment": ""
+    },
+    "window_send_restart_suggest": {
+        "string": "An install was not confirmed. Restarting the console is recommended.",
+        "comment": ""
+    },
+    "window_update_check_action": {
+        "string": "Check for updates",
+        "comment": ""
+    },
+    "window_update_uptodate": {
+        "string": "You are running the latest version.",
+        "comment": ""
+    },
+    "window_update_check_failed": {
+        "string": "Could not check for updates.",
+        "comment": ""
+    },
+    "window_update_no_asset": {
+        "string": "A new release exists but has no download for this platform.",
+        "comment": ""
+    },
+    "window_update_downloading": {
+        "string": "Downloading update: {0} / {1}",
+        "comment": ""
+    },
+    "window_update_verifying": {
+        "string": "Verifying and extracting update...",
+        "comment": ""
+    },
+    "window_update_restarting": {
+        "string": "Update ready. Restarting the application...",
+        "comment": ""
+    },
+    "window_update_cancel_btn": {
+        "string": "Cancel",
+        "comment": ""
+    },
+    "window_update_failed": {
+        "string": "Update failed: {0}",
+        "comment": ""
+    },
+    "window_update_err_checksum": {
+        "string": "checksum mismatch",
+        "comment": ""
+    },
+    "window_update_err_helper_missing": {
+        "string": "updater executable not found",
+        "comment": ""
+    },
+    "window_update_cancelled": {
+        "string": "Update cancelled.",
         "comment": ""
     }
 }
