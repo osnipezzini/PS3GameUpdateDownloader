@@ -298,7 +298,7 @@ class FakeSender:
     def __init__(self, fail=False):
         self.fail = fail
 
-    def send(self, paths, cb, cancel, install, delete_after=False):
+    def send(self, paths, cb, cancel, install, delete_after=False, keep_waiting=None):
         out = []
         for i, p in enumerate(paths, 1):
             cb(UploadProgress(p, f"/r/{p.name}", 5, 10, i, len(paths)))
@@ -461,7 +461,7 @@ def test_scan_dialog_orphan_checkbox(qtbot):
 class StateSender:
     """Emits the real per-file state sequence, ending with an unconfirmed install."""
 
-    def send(self, paths, cb, cancel, install, delete_after=False):
+    def send(self, paths, cb, cancel, install, delete_after=False, keep_waiting=None):
         p = paths[0]
         cb(UploadProgress(p, "/r/a", 5, 10, 1, 1))
         cb(InstallStatus(p, "uploaded"))

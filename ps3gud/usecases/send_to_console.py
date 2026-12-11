@@ -10,26 +10,30 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 
 from ps3gud.domain.models import (
+    INSTALL_ALREADY,
     INSTALL_FAILED,
     INSTALL_INSTALLED,
     INSTALL_INSTALLING,
     INSTALL_NOT_CONFIRMED,
-    INSTALL_SKIPPED,
+    INSTALL_NOT_STARTED,
     INSTALL_WAITING,
+    UPLOAD_ON_CONSOLE,
     UPLOAD_UPLOADED,
     InstallResponse,
     InstallStatus,
     UploadProgress,
     UploadResult,
 )
+from ps3gud.domain.sfo import SfoError, sfo_info
 from ps3gud.domain.versions import parse_version
-from ps3gud.ports.errors import ConsoleFSError, UploadCancelledError
+from ps3gud.ports.errors import ConsoleFSError, ConsolePathNotFoundError, UploadCancelledError
 from ps3gud.ports.protocols import ConsoleFS, PackageInstaller
 
 log = logging.getLogger(__name__)
 
 DEFAULT_REMOTE_DIR = "/dev_hdd0/packages"
 UploadCb = Callable[[UploadProgress | InstallStatus], None]
+KeepWaitingCb = Callable[[Path], bool]  # "still installing?" -> True keeps waiting
 _PKG_ID_VER = re.compile(r"_([A-Za-z]{4}\d{5})_(\d+(?:\.\d+)*)\.pkg$", re.IGNORECASE)
 MAX_REMOTE_NAME = 128
 _PKG_EXT = ".pkg"
@@ -110,13 +114,25 @@ class SendToConsole:
         self._tick = tick
         self._sleep = sleep
         self._clock = clock
+        self._keep_waiting: KeepWaitingCb | None = None
 
     def remote_path_for(self, local: Path) -> str:
         return f"{self._remote_dir}/{sanitize_pkg_name(Path(local).name)}"
 
     # ---- phase 1: FTP ------------------------------------------------------------------
 
-    def _upload_all(self, files, progress_cb, cancel) -> list[UploadResult]:  # noqa: ANN001
+    def _installed_via_ftp(self, title_id: str) -> str | None:
+        """APP_VER from the installed PARAM.SFO over FTP; HTTP fallback if FTP fails."""
+        path = f"/dev_hdd0/game/{title_id}/PARAM.SFO"
+        try:
+            return sfo_info(self._fs.read_file(path)).app_ver
+        except ConsolePathNotFoundError:
+            return None  # not installed
+        except (ConsoleFSError, SfoError, ValueError, OSError) as exc:
+            log.debug("FTP read of %s failed (%s); trying HTTP", path, exc)
+        return self._installer.installed_version(title_id) if self._installer else None
+
+    def _upload_all(self, files, progress_cb, cancel, precheck) -> list[UploadResult]:  # noqa: ANN001
         results: list[UploadResult] = []
         try:
             self._fs.connect()
@@ -124,14 +140,37 @@ class SendToConsole:
         except ConsoleFSError as exc:
             self._close_fs()
             return [UploadResult(p, self.remote_path_for(p), False, str(exc)) for p in files]
+        seen: dict[str, str | None] = {}
         try:
             for index, local in enumerate(files, 1):
                 remote = self.remote_path_for(local)
                 if cancel is not None and cancel.is_set():
-                    results.append(UploadResult(local, remote, False, "cancelled"))
+                    results.append(UploadResult(local, remote, False, not_started=True))
+                    if progress_cb:
+                        progress_cb(InstallStatus(local, INSTALL_NOT_STARTED))
                     continue
+                if precheck:
+                    title_id, version = parse_pkg_name(local.name)
+                    if title_id is not None:
+                        if title_id not in seen:
+                            seen[title_id] = self._installed_via_ftp(title_id)
+                        if _version_reached(seen[title_id], version):
+                            r = UploadResult(local, remote, True, install_state=INSTALL_ALREADY)
+                            r.installed_version = seen[title_id]
+                            results.append(r)
+                            if progress_cb:
+                                progress_cb(
+                                    InstallStatus(local, INSTALL_ALREADY, version=seen[title_id])
+                                )
+                            continue
                 try:
                     total = local.stat().st_size
+                    if self._fs.size(remote) == total:
+                        r = UploadResult(local, remote, True, upload_skipped=True)
+                        results.append(r)
+                        if progress_cb:
+                            progress_cb(InstallStatus(local, UPLOAD_ON_CONSOLE))
+                        continue
 
                     def cb(done: int, tot: int, _l=local, _r=remote, _i=index) -> None:  # noqa: ANN001
                         if progress_cb:
@@ -153,7 +192,9 @@ class SendToConsole:
                     if progress_cb:
                         progress_cb(InstallStatus(local, UPLOAD_UPLOADED))
                 except UploadCancelledError:
-                    results.append(UploadResult(local, remote, False, "cancelled"))
+                    results.append(UploadResult(local, remote, False, not_started=True))
+                    if progress_cb:
+                        progress_cb(InstallStatus(local, INSTALL_NOT_STARTED))
                 except (ConsoleFSError, OSError) as exc:
                     log.error("Upload of %s failed: %s", local, exc)
                     results.append(UploadResult(local, remote, False, str(exc)))
@@ -176,10 +217,19 @@ class SendToConsole:
         cancel: threading.Event | None = None,
         install: bool = False,
         delete_after: bool = False,
+        keep_waiting: KeepWaitingCb | None = None,
     ) -> list[UploadResult]:
+        """Upload, then optionally install.
+
+        With ``install`` every pkg whose version is <= the installed APP_VER is skipped
+        before uploading. ``keep_waiting(path)`` is asked when an install outlasts the
+        limit; without it the queue stops there (remaining items become "not started").
+        """
         files = [Path(p) for p in paths]
-        results = self._upload_all(files, progress_cb, cancel)  # FTP is closed from here on
-        if install and self._installer is not None:
+        do_install = install and self._installer is not None
+        self._keep_waiting = keep_waiting
+        results = self._upload_all(files, progress_cb, cancel, do_install)  # FTP closed after
+        if do_install:
             self._install_all(results, progress_cb, cancel, keep=not delete_after)
         return results
 
@@ -193,18 +243,19 @@ class SendToConsole:
                 progress_cb(InstallStatus(r.local_path, state, **kw))
 
         pending = sorted(
-            (r for r in results if r.ok), key=lambda r: _install_key((r.local_path, r.remote_path))
+            (r for r in results if r.ok and r.install_state != INSTALL_ALREADY),
+            key=lambda r: _install_key((r.local_path, r.remote_path)),
         )
         for r in pending:
             emit(r, INSTALL_WAITING)
         stop_reason: str | None = None
         for r in pending:
             if stop_reason is not None:
-                emit(r, INSTALL_SKIPPED, error=stop_reason)
+                emit(r, INSTALL_NOT_STARTED, error=stop_reason)
                 continue
             if cancel is not None and cancel.is_set():
                 stop_reason = "cancelled"
-                emit(r, INSTALL_SKIPPED, error=stop_reason)
+                emit(r, INSTALL_NOT_STARTED, error=stop_reason)
                 continue
             if not self._installer.detect():
                 stop_reason = "webMAN is not responding"
@@ -212,11 +263,16 @@ class SendToConsole:
                 continue
             state = self._install_one(r, progress_cb, emit, keep)
             if state == INSTALL_NOT_CONFIRMED:
-                stop_reason = "previous install was not confirmed"
+                stop_reason = "stopped while waiting for the previous install"
 
     def _install_one(self, r: UploadResult, progress_cb, emit, keep: bool) -> str:  # noqa: ANN001
         title_id, version = parse_pkg_name(r.remote_path.rsplit("/", 1)[-1])
         start = self._clock()
+        current = self._installer.installed_version(title_id) if title_id else None
+        if _version_reached(current, version):  # finished late or installed by hand
+            r.installed, r.installed_version = True, current
+            emit(r, INSTALL_INSTALLED, version=current)
+            return INSTALL_INSTALLED
         emit(r, INSTALL_INSTALLING, elapsed=0.0)
 
         box: list[InstallResponse] = []
@@ -245,11 +301,16 @@ class SendToConsole:
 
         # "ok" -> short grace period to let the SFO appear; "timeout" -> full limit
         limit = self._grace if resp.status == "ok" else self._limit
-        found = self._verify(r, title_id, version, start, limit, emit)
-        if found is not None:
-            r.installed, r.installed_version = True, found
-            emit(r, INSTALL_INSTALLED, version=found)
-            return INSTALL_INSTALLED
+        while True:
+            found = self._verify(r, title_id, version, start, limit, emit)
+            if found is not None:
+                r.installed, r.installed_version = True, found
+                emit(r, INSTALL_INSTALLED, version=found)
+                return INSTALL_INSTALLED
+            # A slow install is not a failure: ask whether to keep waiting.
+            if self._keep_waiting is None or not self._keep_waiting(r.local_path):
+                break
+            limit = self._limit
         emit(r, INSTALL_NOT_CONFIRMED, elapsed=self._clock() - start)
         return INSTALL_NOT_CONFIRMED
 

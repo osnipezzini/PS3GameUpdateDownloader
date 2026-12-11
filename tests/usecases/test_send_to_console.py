@@ -35,7 +35,7 @@ def test_cancel(tmp_path):
     ev = threading.Event()
     ev.set()
     res = SendToConsole(FakeConsoleFS()).send([a], cancel=ev)
-    assert not res[0].ok and res[0].error == "cancelled"
+    assert not res[0].ok and res[0].not_started and res[0].error is None
 
 
 @pytest.mark.parametrize(

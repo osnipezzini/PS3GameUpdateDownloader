@@ -116,6 +116,9 @@ class SendDialog(QDialog):
         vm.fileResult.connect(self._result)
         vm.fileState.connect(self._state)
         vm.restartSuggested.connect(self._suggest_restart)
+        vm.stillInstalling.connect(self._ask_still_installing)
+        vm.stillInstallingClosed.connect(self._close_prompt)
+        self._prompt: QMessageBox | None = None
         self.restart_btn.clicked.connect(self._restart)
         self.webman.toggled.connect(self._update_buttons)
         self.webman.clicked.connect(self._confirm_install)
@@ -161,6 +164,30 @@ class SendDialog(QDialog):
 
     def _state(self, path: Path, _state: str, text: str) -> None:
         self.model.update_file(path, state=text)
+
+    def _ask_still_installing(self, path: Path) -> None:
+        """Non-blocking prompt; closing it (or no answer) keeps waiting."""
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Icon.Question)
+        box.setWindowTitle(self.texts.tr("window_send_still_title"))
+        box.setText(self.texts.tr("window_send_still_text").format(path.name))
+        keep = box.addButton(
+            self.texts.tr("window_send_still_keep"), QMessageBox.ButtonRole.AcceptRole
+        )
+        stop = box.addButton(
+            self.texts.tr("window_send_still_stop"), QMessageBox.ButtonRole.RejectRole
+        )
+        box.setDefaultButton(keep)
+        box.finished.connect(
+            lambda _r: self.vm.answer_still_installing(box.clickedButton() is not stop)
+        )
+        self._prompt = box
+        box.open()
+
+    def _close_prompt(self) -> None:
+        if self._prompt is not None:
+            self._prompt.close()
+            self._prompt = None
 
     def _suggest_restart(self) -> None:
         self.restart_note.show()

@@ -10,16 +10,19 @@ from typing import Any
 from PySide6.QtCore import Signal
 
 from ps3gud.domain.models import (
+    INSTALL_ALREADY,
     INSTALL_FAILED,
     INSTALL_INSTALLED,
     INSTALL_INSTALLING,
     INSTALL_NOT_CONFIRMED,
-    INSTALL_SKIPPED,
+    INSTALL_NOT_STARTED,
     INSTALL_WAITING,
+    UPLOAD_ON_CONSOLE,
     UPLOAD_UPLOADED,
     InstallStatus,
     UploadProgress,
     UploadResult,
+    summarize_send,
 )
 from ps3gud.ui.viewmodels.base import BaseViewModel, Translate
 from ps3gud.ui.workers import BackgroundTask
@@ -33,6 +36,8 @@ class SendViewModel(BaseViewModel):
     fileState = Signal(object, str, str)  # local Path, state, translated text
     sendFinished = Signal(int, int)  # ok, failed
     restartSuggested = Signal()  # an install was not confirmed
+    stillInstalling = Signal(object)  # local Path: ask "keep waiting / stop queue"
+    stillInstallingClosed = Signal()  # the prompt timed out (default: keep waiting)
 
     def __init__(
         self,
@@ -57,6 +62,9 @@ class SendViewModel(BaseViewModel):
         self._detect.failed.connect(lambda _e: self.webmanDetected.emit(False))
         self.files: list[Path] = []
         self.webman = False
+        self.prompt_timeout = 120.0  # no answer in this time -> keep waiting
+        self._answer = threading.Event()
+        self._keep = True
 
     @property
     def busy(self) -> bool:
@@ -108,12 +116,35 @@ class SendViewModel(BaseViewModel):
 
         def work(emit, cancel: threading.Event):  # noqa: ANN001, ANN202
             sender = self._factory(install)
-            return sender.send(files, emit, cancel, install, delete_after)
+            keep = (lambda path: self._ask_keep_waiting(path, cancel)) if install else None
+            if keep is None:
+                return sender.send(files, emit, cancel, install, delete_after)
+            return sender.send(files, emit, cancel, install, delete_after, keep)
 
         return self._task.start(work)
 
     def cancel(self) -> None:
         self._task.cancel()
+        self._answer.set()  # a pending prompt means "stop"
+        self._keep = False
+
+    def answer_still_installing(self, keep_waiting: bool) -> None:
+        """GUI -> worker: answer to ``stillInstalling``."""
+        self._keep = bool(keep_waiting)
+        self._answer.set()
+
+    def _ask_keep_waiting(self, path: Path, cancel: threading.Event) -> bool:
+        """Worker thread: block (without blocking the GUI) until the user answers."""
+        self._answer.clear()
+        self._keep = True
+        self.stillInstalling.emit(path)
+        answered = self._answer.wait(self.prompt_timeout)
+        if cancel.is_set():
+            return False
+        if not answered:
+            self.stillInstallingClosed.emit()
+            return True
+        return self._keep
 
     def _on_progress(self, ev: UploadProgress | InstallStatus) -> None:
         if isinstance(ev, InstallStatus):
@@ -136,29 +167,46 @@ class SendViewModel(BaseViewModel):
         key = {
             INSTALL_WAITING: "waiting",
             INSTALL_NOT_CONFIRMED: "not_confirmed",
-            INSTALL_SKIPPED: "skipped",
+            INSTALL_ALREADY: "already_installed",
+            INSTALL_NOT_STARTED: "not_started",
+            UPLOAD_ON_CONSOLE: "on_console",
         }.get(s)
         return self.t(f"window_send_state_{key}") if key else s
 
     def _on_done(self, results: list[UploadResult]) -> None:
-        ok = 0
         for r in results:
             if r.ok:
-                ok += 1
                 text = self._final_text(r)
+            elif r.not_started:
+                text = self.t("window_send_state_not_started")
             else:
                 text = self.t("window_send_failed", r.error or "?")
                 self.log.error("%s: %s", r.local_path.name, r.error)
             self.fileResult.emit(r.local_path, r.ok, text)
-        failed = len(results) - ok
-        if any(r.install_state == INSTALL_NOT_CONFIRMED for r in results):
+        s = summarize_send(results)
+        if s.unconfirmed:
             self.fail(self.t("window_send_restart_suggest"))
             self.restartSuggested.emit()
-        self.say(self.t("window_send_done", ok, failed))
-        self.sendFinished.emit(ok, failed)
+        if any(r.install_state for r in results):
+            self.say(
+                self.t(
+                    "window_send_summary",
+                    s.installed,
+                    s.already_installed,
+                    s.skipped,
+                    s.not_started,
+                    s.unconfirmed,
+                    s.failed,
+                )
+            )
+        else:
+            self.say(self.t("window_send_done", s.uploaded, s.failed))
+        self.sendFinished.emit(s.uploaded, s.failed)
 
     def _final_text(self, r: UploadResult) -> str:
         if not r.install_state:
+            if r.upload_skipped:
+                return self.t("window_send_state_on_console")
             return self.t("window_send_ok")
         return self.state_text(
             InstallStatus(

@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import threading
 
+import pytest
 import requests
 
 from ps3gud.adapters.webman_http import WebmanHttp
-from ps3gud.domain.models import InstallStatus
+from ps3gud.domain.models import InstallStatus, summarize_send
 from ps3gud.domain.sfo import build_sfo
+from ps3gud.ports.errors import ConsoleFSError, ConsolePathNotFoundError
 from ps3gud.usecases.send_to_console import SendToConsole, parse_pkg_name
 from tests.usecases.fakes import FakeConsoleFS
 
@@ -152,7 +154,7 @@ def test_no_install_during_upload_and_order(tmp_path):
 
 def test_delete_variant_and_no_install_flag(tmp_path):
     send, fs, sess, files, _ = make(tmp_path, ["G_BLES02258_01.02.pkg"])
-    sess.sfo["BLES02258"] = "01.02"
+    sess.sfo_after["BLES02258"] = (1.0, "01.02")  # appears once the install starts
     send.send(files, install=True, delete_after=True)
     assert sess.installs() == ["/install.ps3/dev_hdd0/packages/G_BLES02258_01.02.pkg"]
     sess.requests.clear()
@@ -185,7 +187,7 @@ def test_timeout_not_confirmed_stops_queue(tmp_path):
     res = send.send(files, install=True)
     by = {r.local_path.name: r for r in res}
     assert by["A_BLES00001_01.00.pkg"].install_state == "not_confirmed"
-    assert by["B_BLES00002_01.00.pkg"].install_state == "skipped"
+    assert by["B_BLES00002_01.00.pkg"].install_state == "not_started"
     assert len(sess.installs()) == 1
     assert all(r.ok for r in res)  # uploads still succeeded
     assert clock.now >= 100
@@ -203,7 +205,7 @@ def test_webman_down_aborts_phase2(tmp_path):
 def test_cancel_between_items(tmp_path):
     send, fs, sess, files, _ = make(tmp_path, ["A_BLES00001_01.00.pkg", "B_BLES00002_01.00.pkg"])
     cancel = threading.Event()
-    sess.sfo.update({"BLES00001": "01.00", "BLES00002": "01.00"})
+    sess.sfo_after.update({"BLES00001": (1.0, "01.00"), "BLES00002": (1.0, "01.00")})
     orig = sess.get
 
     def get(url, timeout=None):
@@ -213,7 +215,7 @@ def test_cancel_between_items(tmp_path):
 
     sess.get = get
     res = send.send(files, install=True, cancel=cancel)
-    assert [r.install_state for r in res] == ["installed", "skipped"]
+    assert [r.install_state for r in res] == ["installed", "not_started"]
 
 
 def test_install_http_error_continues(tmp_path):
@@ -228,3 +230,159 @@ def test_failed_upload_not_installed(tmp_path):
     fs.corrupt_uploads = True
     res = send.send(files, install=True)
     assert not res[0].ok and sess.installs() == []
+
+
+# ---- pre-check / resume / wait logic ----------------------------------------------------------
+
+
+def _put_installed(fs, tid, ver):
+    fs.files[f"/dev_hdd0/game/{tid}/PARAM.SFO"] = build_sfo(
+        {"TITLE_ID": tid, "TITLE": "T", "CATEGORY": "GD", "APP_VER": ver}
+    )
+
+
+def test_precheck_skips_versions_not_newer_and_does_not_upload(tmp_path):
+    send, fs, sess, files, _ = make(
+        tmp_path, ["G_BLES02258_01.10.pkg", "G_BLES02258_01.20.pkg", "G_BLES02258_01.30.pkg"]
+    )
+    _put_installed(fs, "BLES02258", "01.20")
+    sess.sfo["BLES02258"] = "01.20"
+    orig = sess.get
+
+    def get(url, timeout=None):
+        if "/install_ps3/" in url:
+            sess.sfo["BLES02258"] = "01.30"
+        return orig(url, timeout)
+
+    sess.get = get
+    res = send.send(files, install=True)
+    by = {r.local_path.name: r for r in res}
+    assert by["G_BLES02258_01.10.pkg"].install_state == "already_installed"
+    assert by["G_BLES02258_01.20.pkg"].install_state == "already_installed"
+    assert by["G_BLES02258_01.30.pkg"].install_state == "installed"
+    assert fs.uploads == ["/dev_hdd0/packages/G_BLES02258_01.30.pkg"]
+    assert sess.installs() == ["/install_ps3/dev_hdd0/packages/G_BLES02258_01.30.pkg"]
+    s = summarize_send(res)
+    assert (s.installed, s.already_installed, s.failed, s.not_started) == (1, 2, 0, 0)
+
+
+def test_precheck_falls_back_to_http_when_ftp_read_fails(tmp_path):
+    send, fs, sess, files, _ = make(tmp_path, ["G_BLES02258_01.10.pkg"])
+
+    def boom(path):
+        raise ConsoleFSError("ftp down")
+
+    fs.read_file = boom
+    sess.sfo["BLES02258"] = "01.10"
+    res = send.send(files, install=True)
+    assert res[0].install_state == "already_installed" and fs.uploads == []
+    assert sess.installs() == []
+
+
+def test_not_installed_title_is_uploaded(tmp_path):
+    send, fs, sess, files, _ = make(tmp_path, ["G_BLES02258_01.10.pkg"])
+    with pytest.raises(ConsolePathNotFoundError):
+        fs.read_file("/dev_hdd0/game/BLES02258/PARAM.SFO")
+    sess.sfo_after["BLES02258"] = (0.0, "01.10")
+    # first HTTP read (re-check) must say "not installed": make it appear after install
+    sess.sfo_after["BLES02258"] = (1.0, "01.10")
+    res = send.send(files, install=True)
+    assert fs.uploads and res[0].install_state == "installed"
+
+
+def test_same_size_remote_skips_upload(tmp_path):
+    send, fs, sess, files, _ = make(tmp_path, ["G_BLES02258_01.10.pkg"])
+    fs.files["/dev_hdd0/packages/G_BLES02258_01.10.pkg"] = b"x"
+    events = []
+    res = send.send(files, events.append, install=False)
+    assert fs.uploads == [] and res[0].ok and res[0].upload_skipped
+    assert [e.state for e in events if isinstance(e, InstallStatus)] == ["on_console"]
+    assert summarize_send(res).skipped == 1
+
+
+def test_remote_name_is_ascii_sanitised(tmp_path):
+    send, fs, _, files, _ = make(tmp_path, ["Gran Turismo\u00ae6_[BCUS99247]_01.20.pkg"])
+    res = send.send(files)
+    assert res[0].remote_path == "/dev_hdd0/packages/Gran_Turismo_6_BCUS99247_01.20.pkg"
+    assert res[0].remote_path.isascii()
+    assert parse_pkg_name(res[0].remote_path.rsplit("/", 1)[1]) == ("BCUS99247", "01.20")
+
+
+def test_timeout_late_confirmation_continues_queue(tmp_path):
+    send, fs, sess, files, clock = make(
+        tmp_path, ["A_BLES00001_01.00.pkg", "B_BLES00002_01.00.pkg"]
+    )
+    orig = sess.get
+    sess.sfo_after["BLES00001"] = (150.0, "01.00")  # past the 100 s limit
+    asked = []
+
+    def get(url, timeout=None):
+        if "/install_ps3/" in url and url.endswith("A_BLES00001_01.00.pkg"):
+            sess.install_mode = "timeout"
+        elif "/install_ps3/" in url:
+            sess.install_mode = "ok"
+            sess.sfo["BLES00002"] = "01.00"
+        return orig(url, timeout)
+
+    sess.get = get
+
+    def keep(path):
+        asked.append(path.name)
+        return True
+
+    res = send.send(files, install=True, keep_waiting=keep)
+    assert asked == ["A_BLES00001_01.00.pkg"]
+    assert [r.install_state for r in res] == ["installed", "installed"]
+    assert len(sess.installs()) == 2
+    assert summarize_send(res).failed == 0
+
+
+def test_stop_marks_remaining_not_started_not_failed(tmp_path):
+    send, fs, sess, files, _ = make(
+        tmp_path, ["A_BLES00001_01.00.pkg", "B_BLES00002_01.00.pkg", "C_BLES00003_01.00.pkg"]
+    )
+    sess.install_mode = "timeout"
+    res = send.send(files, install=True, keep_waiting=lambda p: False)
+    assert [r.install_state for r in res] == ["not_confirmed", "not_started", "not_started"]
+    s = summarize_send(res)
+    assert (s.unconfirmed, s.not_started, s.failed) == (1, 2, 0)
+    assert len(sess.installs()) == 1
+
+
+def test_recheck_before_install_skips_request(tmp_path):
+    send, fs, sess, files, _ = make(tmp_path, ["A_BLES00001_01.00.pkg"])
+    # not installed at pre-check time (FTP), but visible over HTTP when the install starts
+    sess.sfo["BLES00001"] = "01.00"
+    orig_read = fs.read_file
+    fs.read_file = lambda path: (_ for _ in ()).throw(ConsolePathNotFoundError(path))
+    res = send.send(files, install=True)
+    fs.read_file = orig_read
+    assert sess.installs() == []
+    assert res[0].install_state == "installed" and res[0].installed_version == "01.00"
+
+
+def test_summary_counts():
+    from pathlib import Path
+
+    from ps3gud.domain.models import UploadResult
+
+    def r(state="", ok=True, **kw):
+        x = UploadResult(Path("a"), "/a", ok, install_state=state)
+        for k, v in kw.items():
+            setattr(x, k, v)
+        return x
+
+    s = summarize_send(
+        [
+            r("installed"),
+            r("already_installed"),
+            r("", upload_skipped=True),
+            r("not_started"),
+            r("", ok=False, not_started=True),
+            r("not_confirmed"),
+            r("failed"),
+            r("", ok=False, error="boom"),
+        ]
+    )
+    assert (s.installed, s.already_installed, s.skipped) == (1, 1, 1)
+    assert (s.not_started, s.unconfirmed, s.failed) == (2, 1, 2)

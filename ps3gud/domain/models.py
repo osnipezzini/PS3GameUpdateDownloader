@@ -146,6 +146,8 @@ class UploadResult:
     install_state: str = ""  # one of the INSTALL_* constants, "" when no install was requested
     install_error: str | None = None
     installed_version: str | None = None  # APP_VER read back from the console
+    upload_skipped: bool = False  # same-size file was already on the console
+    not_started: bool = False  # queue stopped/cancelled before this item (not a failure)
 
 
 # ---- webMAN install ------------------------------------------------------------
@@ -155,8 +157,10 @@ INSTALL_INSTALLING = "installing"
 INSTALL_INSTALLED = "installed"
 INSTALL_NOT_CONFIRMED = "not_confirmed"
 INSTALL_FAILED = "failed"
-INSTALL_SKIPPED = "skipped"  # queue stopped / cancelled before this item
+INSTALL_ALREADY = "already_installed"  # console APP_VER >= pkg version (nothing sent)
+INSTALL_NOT_STARTED = "not_started"  # queue stopped / cancelled before this item
 UPLOAD_UPLOADED = "uploaded"
+UPLOAD_ON_CONSOLE = "on_console"  # same-size file already there, upload skipped
 
 
 @dataclass(frozen=True)
@@ -176,3 +180,39 @@ class InstallResponse:
 
     status: str
     error: str | None = None
+
+
+@dataclass(frozen=True)
+class SendSummary:
+    """Per-outcome counts of one send run. ``failed`` only counts real errors."""
+
+    installed: int = 0
+    already_installed: int = 0
+    skipped: int = 0  # uploaded earlier (same size on console), nothing else requested
+    not_started: int = 0
+    unconfirmed: int = 0  # install requested, version never confirmed
+    failed: int = 0
+    uploaded: int = 0  # items that are on the console (ok)
+
+
+def summarize_send(results: list[UploadResult]) -> SendSummary:
+    c = dict.fromkeys(SendSummary.__dataclass_fields__, 0)
+    for r in results:
+        if not r.ok:
+            c["not_started" if r.not_started else "failed"] += 1
+            continue
+        c["uploaded"] += 1
+        state = r.install_state
+        if state == INSTALL_INSTALLED:
+            c["installed"] += 1
+        elif state == INSTALL_ALREADY:
+            c["already_installed"] += 1
+        elif state == INSTALL_NOT_STARTED:
+            c["not_started"] += 1
+        elif state == INSTALL_NOT_CONFIRMED:
+            c["unconfirmed"] += 1
+        elif state == INSTALL_FAILED:
+            c["failed"] += 1
+        elif r.upload_skipped and not state:
+            c["skipped"] += 1
+    return SendSummary(**c)

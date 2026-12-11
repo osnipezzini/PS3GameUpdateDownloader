@@ -691,10 +691,6 @@
         "string": "Falha na instalação: {0}",
         "comment": ""
     },
-    "window_send_state_skipped": {
-        "string": "Instalação ignorada",
-        "comment": ""
-    },
     "window_send_restart_suggest": {
         "string": "Uma instalação não foi confirmada. Recomenda-se reiniciar o console.",
         "comment": ""
@@ -745,6 +741,38 @@
     },
     "window_update_cancelled": {
         "string": "Atualização cancelada.",
+        "comment": ""
+    },
+    "window_send_state_already_installed": {
+        "string": "Já instalado (versão {0})",
+        "comment": ""
+    },
+    "window_send_state_not_started": {
+        "string": "Não iniciado",
+        "comment": ""
+    },
+    "window_send_state_on_console": {
+        "string": "Já está no console",
+        "comment": ""
+    },
+    "window_send_summary": {
+        "string": "Concluído: {0} instalados, {1} já instalados, {2} ignorados, {3} não iniciados, {4} não confirmados, {5} com falha",
+        "comment": ""
+    },
+    "window_send_still_title": {
+        "string": "Ainda instalando?",
+        "comment": ""
+    },
+    "window_send_still_text": {
+        "string": "{0} está demorando mais que o esperado. O console pode ainda estar instalando. Continuar esperando?",
+        "comment": ""
+    },
+    "window_send_still_keep": {
+        "string": "Continuar esperando",
+        "comment": ""
+    },
+    "window_send_still_stop": {
+        "string": "Parar a fila",
         "comment": ""
     }
 }

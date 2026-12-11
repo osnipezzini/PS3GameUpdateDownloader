@@ -691,10 +691,6 @@
         "string": "Install failed: {0}",
         "comment": ""
     },
-    "window_send_state_skipped": {
-        "string": "Install skipped",
-        "comment": ""
-    },
     "window_send_restart_suggest": {
         "string": "An install was not confirmed. Restarting the console is recommended.",
         "comment": ""
@@ -745,6 +741,38 @@
     },
     "window_update_cancelled": {
         "string": "Update cancelled.",
+        "comment": ""
+    },
+    "window_send_state_already_installed": {
+        "string": "Already installed (version {0})",
+        "comment": ""
+    },
+    "window_send_state_not_started": {
+        "string": "Not started",
+        "comment": ""
+    },
+    "window_send_state_on_console": {
+        "string": "Already on console",
+        "comment": ""
+    },
+    "window_send_summary": {
+        "string": "Finished: {0} installed, {1} already installed, {2} skipped, {3} not started, {4} unconfirmed, {5} failed",
+        "comment": ""
+    },
+    "window_send_still_title": {
+        "string": "Still installing?",
+        "comment": ""
+    },
+    "window_send_still_text": {
+        "string": "{0} is taking longer than expected. The console may still be installing it. Keep waiting?",
+        "comment": ""
+    },
+    "window_send_still_keep": {
+        "string": "Keep waiting",
+        "comment": ""
+    },
+    "window_send_still_stop": {
+        "string": "Stop queue",
         "comment": ""
     }
 }
