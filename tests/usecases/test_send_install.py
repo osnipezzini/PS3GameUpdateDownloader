@@ -266,6 +266,20 @@ def test_precheck_skips_versions_not_newer_and_does_not_upload(tmp_path):
     assert (s.installed, s.already_installed, s.failed, s.not_started) == (1, 2, 0, 0)
 
 
+def test_upload_only_run_skips_versions_not_newer_than_installed(tmp_path):
+    send, fs, sess, files, _ = make(
+        tmp_path, ["G_BLES02258_01.10.pkg", "G_BLES02258_01.20.pkg", "G_BLES02258_01.30.pkg"]
+    )
+    _put_installed(fs, "BLES02258", "01.20")
+    res = send.send(files, install=False)
+    by = {r.local_path.name: r for r in res}
+    assert by["G_BLES02258_01.10.pkg"].install_state == "already_installed"
+    assert by["G_BLES02258_01.20.pkg"].install_state == "already_installed"
+    assert by["G_BLES02258_01.30.pkg"].ok and not by["G_BLES02258_01.30.pkg"].installed
+    assert fs.uploads == ["/dev_hdd0/packages/G_BLES02258_01.30.pkg"]
+    assert sess.installs() == []
+
+
 def test_precheck_falls_back_to_http_when_ftp_read_fails(tmp_path):
     send, fs, sess, files, _ = make(tmp_path, ["G_BLES02258_01.10.pkg"])
 

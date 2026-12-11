@@ -132,7 +132,7 @@ class SendToConsole:
             log.debug("FTP read of %s failed (%s); trying HTTP", path, exc)
         return self._installer.installed_version(title_id) if self._installer else None
 
-    def _upload_all(self, files, progress_cb, cancel, precheck) -> list[UploadResult]:  # noqa: ANN001
+    def _upload_all(self, files, progress_cb, cancel) -> list[UploadResult]:  # noqa: ANN001
         results: list[UploadResult] = []
         try:
             self._fs.connect()
@@ -149,20 +149,19 @@ class SendToConsole:
                     if progress_cb:
                         progress_cb(InstallStatus(local, INSTALL_NOT_STARTED))
                     continue
-                if precheck:
-                    title_id, version = parse_pkg_name(local.name)
-                    if title_id is not None:
-                        if title_id not in seen:
-                            seen[title_id] = self._installed_via_ftp(title_id)
-                        if _version_reached(seen[title_id], version):
-                            r = UploadResult(local, remote, True, install_state=INSTALL_ALREADY)
-                            r.installed_version = seen[title_id]
-                            results.append(r)
-                            if progress_cb:
-                                progress_cb(
-                                    InstallStatus(local, INSTALL_ALREADY, version=seen[title_id])
-                                )
-                            continue
+                title_id, version = parse_pkg_name(local.name)
+                if title_id is not None:
+                    if title_id not in seen:
+                        seen[title_id] = self._installed_via_ftp(title_id)
+                    if _version_reached(seen[title_id], version):
+                        r = UploadResult(local, remote, True, install_state=INSTALL_ALREADY)
+                        r.installed_version = seen[title_id]
+                        results.append(r)
+                        if progress_cb:
+                            progress_cb(
+                                InstallStatus(local, INSTALL_ALREADY, version=seen[title_id])
+                            )
+                        continue
                 try:
                     total = local.stat().st_size
                     if self._fs.size(remote) == total:
@@ -221,14 +220,15 @@ class SendToConsole:
     ) -> list[UploadResult]:
         """Upload, then optionally install.
 
-        With ``install`` every pkg whose version is <= the installed APP_VER is skipped
-        before uploading. ``keep_waiting(path)`` is asked when an install outlasts the
-        limit; without it the queue stops there (remaining items become "not started").
+        Every pkg whose version is <= the installed APP_VER is skipped before uploading,
+        whether or not ``install`` is set. ``keep_waiting(path)`` is asked when an install
+        outlasts the limit; without it the queue stops there (remaining items become
+        "not started").
         """
         files = [Path(p) for p in paths]
         do_install = install and self._installer is not None
         self._keep_waiting = keep_waiting
-        results = self._upload_all(files, progress_cb, cancel, do_install)  # FTP closed after
+        results = self._upload_all(files, progress_cb, cancel)  # FTP closed after
         if do_install:
             self._install_all(results, progress_cb, cancel, keep=not delete_after)
         return results
